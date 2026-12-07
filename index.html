@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>BL3 FORGE · 无主之地3 存档与配件编辑器</title>
+  <link rel="stylesheet" href="css/styles.css?v=1.0.1">
+</head>
+<body>
+  <header class="topbar">
+      <div class="topbar-inner">
+        <a class="brand" href="#/general" data-tab="general">
+          <span class="brand-mark">
+            <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
+              <path d="M6 22c4 0 6-14 10-14s5 10 10 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+              <circle cx="26" cy="18" r="2.2" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="brand-text"><b>BL3 FORGE</b><i>存档与配件工坊</i></span>
+        </a>
+        <nav class="nav" id="nav">
+          <button class="nav-item active" data-tab="general">常规属性</button>
+          <button class="nav-item" data-tab="inventory">背包 / 武器</button>
+          <button class="nav-item" data-tab="parts">配件数据库</button>
+          <button class="nav-item" data-tab="profile">全局档案</button>
+          <button class="nav-item" data-tab="tools">工具</button>
+          <button class="nav-item" data-tab="help">说明</button>
+        </nav>
+        <div class="topbar-right">
+          <div class="file-info" id="fileInfo" title="当前存档">
+            <span class="dot"></span><span id="fileName">未载入存档</span><span class="file-meta" id="fileMeta"></span>
+          </div>
+          <button class="icon-gear" id="themeBtn" title="切换浅色 / 暗色">暗色</button>
+          <button class="btn btn-sm" id="btnOpen">打开</button>
+          <button class="btn btn-sm btn-primary" id="btnSave" disabled>保存</button>
+          <button class="btn btn-sm" id="btnSaveAs" disabled>另存为</button>
+        </div>
+        <input type="file" id="fileInput" accept=".sav" hidden>
+      </div>
+    </header>
+
+    <main id="view" class="view">
+      <div class="stat-strip">
+        <div class="stat"><div class="k">配件库</div><div class="v" id="statParts">—</div></div>
+        <div class="stat"><div class="k">友好名称</div><div class="v" id="statNames">—</div></div>
+        <div class="stat"><div class="k">序列号版本</div><div class="v" id="statVer">—</div></div>
+        <div class="stat"><div class="k">本地运行</div><div class="v small-v">不联网</div></div>
+      </div>
+
+        <!-- 常规 -->
+        <section class="tab active" id="tab-general">
+          <div class="page-head">
+            <div><h1>常规属性</h1><p>角色、货币、弹药与背包 SDU。修改后记得点击右上角保存。</p></div>
+            <div class="page-badge" id="charBadge">未载入</div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h2>角色</h2><span class="tag">角色</span></div>
+              <div class="card-body form-grid">
+                <label class="field wide">角色名<input type="text" id="fName" placeholder="载入存档后可编辑"></label>
+                <label class="field">等级<input type="number" id="fLevel" min="1" max="72" value="1"></label>
+                <label class="field">经验值<input type="number" id="fXp" min="0" step="1" value="0"></label>
+                <label class="field wide">等级滑杆<input type="range" id="fLevelRange" min="1" max="72" value="1"></label>
+                <label class="field">混乱等级<input type="number" id="fMayhem" min="0" max="10" value="0"></label>
+                <label class="field">未分配技能点<input type="number" id="fSkill" min="0" max="999" value="0"></label>
+                <label class="field">通关次数<input type="number" id="fPlaythrough" min="0" max="2" value="0"></label>
+                <label class="field">守护者等级<input type="number" id="fGuardian" min="0" max="999" value="0"></label>
+                <label class="field">守护者代币<input type="number" id="fGuardianToken" min="0" max="999" value="0"></label>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-head"><h2>货币</h2><span class="tag">货币</span></div>
+              <div class="card-body form-grid">
+                <label class="field wide">金钱 ¥<input type="number" id="fMoney" min="0" step="1" value="0"></label>
+                <label class="field wide">镒矿<input type="number" id="fEridium" min="0" step="1" value="0"></label>
+                <div class="hint wide">货币存放在存档的库存类别数据中，改动即时写入内存，保存文件后才生效。</div>
+              </div>
+              <div class="card-head sub"><h2>弹药</h2></div>
+              <div class="card-body form-grid ammo-grid" id="ammoGrid"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <h2>背包 / 弹药 SDU</h2>
+              <div class="head-actions">
+                <button class="btn btn-small" id="btnMaxSdu">全部拉满</button>
+              </div>
+            </div>
+            <div class="card-body sdu-grid" id="sduGrid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h2>批量操作</h2><span class="tag">批量</span></div>
+            <div class="card-body action-row">
+              <button class="btn" id="btnItemsToChar">所有装备等级 → 角色等级</button>
+              <button class="btn" id="btnItemsMayhem10">所有武器混乱 → 10</button>
+              <button class="btn" id="btnMaxAmmo">弹药全部拉满</button>
+              <button class="btn btn-outline" id="btnRandomGuid">随机化存档 GUID</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 背包 -->
+        <section class="tab" id="tab-inventory">
+          <div class="page-head">
+            <div><h1>背包 / 武器</h1><p>逐把枪查看与替换配件；替换后会按当前数据库重建物品序列号。</p></div>
+            <div class="page-badge" id="invBadge">0 件物品</div>
+          </div>
+          <div class="card">
+            <div class="card-body toolbar">
+              <input type="search" id="invSearch" placeholder="搜索名称 / 配件 / 类型…">
+              <select id="invFilter"><option value="all">全部类型</option></select>
+              <button class="btn btn-small" id="btnRefreshInv">刷新列表</button>
+              <button class="btn btn-small btn-primary" id="btnRandomLegendary">随机传奇枪</button>
+              <button class="btn btn-small" id="btnRandomGear">随机传奇装备</button>
+              <button class="btn btn-small" id="btnImportItem">导入物品码</button>
+              <button class="btn btn-small" id="btnExportItems">导出物品码</button>
+            </div>
+          </div>
+          <div class="inventory-layout">
+            <div class="card list-card">
+              <div class="card-head"><h2>物品列表</h2><span class="tag" id="invCount">0</span></div>
+              <div class="item-list" id="itemList"></div>
+            </div>
+            <div class="card detail-card">
+              <div class="card-head"><h2 id="detailTitle">未选择物品</h2><span class="tag" id="detailTag">—</span></div>
+              <div class="card-body" id="itemDetail">
+                <div class="empty-state">从左侧选择一件装备开始编辑。</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 配件库 -->
+        <section class="tab" id="tab-parts">
+          <div class="page-head">
+            <div><h1>配件数据库</h1><p>内置 11,000+ 条配件路径、友好名称与依赖/互斥规则，可搜索并复制。</p></div>
+            <div class="page-badge" id="partsBadge">—</div>
+          </div>
+          <div class="card">
+            <div class="card-body toolbar">
+              <input type="search" id="partsSearch" placeholder="搜索配件名 / ID / 制造商…">
+              <select id="partsCategory"><option value="all">全部类别</option></select>
+              <select id="partsSlot"><option value="all">全部槽位</option></select>
+              <button class="btn btn-small" id="btnPartsMore">加载更多</button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>配件条目</h2><span class="tag" id="partsCount">0</span></div>
+            <div class="table-wrap"><table class="data-table" id="partsTable">
+              <thead><tr><th>名称</th><th>槽位</th><th>制造商</th><th>ID 路径</th><th></th></tr></thead>
+              <tbody></tbody>
+            </table></div>
+          </div>
+        </section>
+
+        <!-- Profile -->
+        <section class="tab" id="tab-profile">
+          <div class="page-head">
+            <div><h1>全局档案</h1><p>打开 <code>profile.sav</code> 后可编辑守护者等级与银行 / 遗失物品 SDU。</p></div>
+            <div class="page-badge" id="profileBadge">未载入档案</div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h2>守护者等级</h2><span class="tag">守护者等级</span></div>
+              <div class="card-body form-grid">
+                <label class="field">等级<input type="number" id="pGuardian" min="0" max="999" value="0"></label>
+                <label class="field">可用代币<input type="number" id="pTokens" min="0" max="999" value="0"></label>
+                <label class="field wide">经验<input type="number" id="pGuardianXp" min="0" step="1" value="0"></label>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>账户 SDU</h2><span class="tag">账户 SDU</span></div>
+              <div class="card-body form-grid" id="profileSdu"></div>
+              <div class="card-body action-row">
+                <button class="btn btn-small" id="btnProfileSduMax">全部拉满</button>
+                <button class="btn btn-small btn-danger" id="btnClearBank">清空银行</button>
+                <button class="btn btn-small btn-danger" id="btnClearLost">清空遗失物品</button>
+              </div>
+            </div>
+          </div>
+          <div class="warn-box">全局档案与角色存档是不同文件。请在游戏完全退出后修改，并保留备份。</div>
+        </section>
+
+        <!-- 工具 -->
+        <section class="tab" id="tab-tools">
+          <div class="page-head"><div><h1>工具</h1><p>JSON 导出 / 导入、物品码、备份与实时内存方案。</p></div></div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-head"><h2>数据交换</h2></div>
+              <div class="card-body action-row vertical">
+                <button class="btn" id="btnExportJson">导出当前存档为 JSON</button>
+                <button class="btn" id="btnImportJson">从 JSON 导入（高级）</button>
+                <button class="btn" id="btnCopyAllCodes">复制全部物品码</button>
+                <input type="file" id="jsonInput" accept=".json" hidden>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>实时内存修改器</h2><span class="tag">实验性</span></div>
+              <div class="card-body">
+                <p>浏览器无法读取游戏进程内存。本项目附带一个独立的 Windows 图形化「数值扫描器」，通过数值扫描定位金钱 / 镒矿 / 经验等地址，不需要版本偏移。</p>
+                <button class="btn btn-primary" id="btnOpenMemory">打开内存扫描器说明</button>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>安全建议</h2></div>
+            <div class="card-body">
+              <ul class="checklist">
+                <li>修改前先复制一份 <code>.sav</code> 到别的目录。</li>
+                <li>游戏运行时不要覆盖存档，先完整退出游戏。</li>
+                <li>线上 / 公共联机环境不建议使用任何修改器。</li>
+                <li>配件替换属于“魔改”，非法组合可能被游戏在读取时丢弃。</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- 说明 -->
+        <section class="tab" id="tab-help">
+          <div class="page-head"><div><h1>说明</h1><p>支持范围、数据来源与常见问题。</p></div></div>
+          <div class="card">
+            <div class="card-head"><h2>支持范围</h2></div>
+            <div class="card-body">
+              <ul class="checklist">
+                <li><b>平台</b>：PC（Steam / Epic）存档，采用 GVAS + protobuf + 异或混淆格式。主机加密存档不支持。</li>
+                <li><b>角色存档</b>：数字命名的 <code>.sav</code>，可改等级、经验、混乱、技能点、货币、弹药、SDU 与全部物品配件。</li>
+                <li><b>全局档案</b>：<code>profile.sav</code>，可改守护者等级 / 代币与账户 SDU。</li>
+                <li><b>配件</b>：逐件替换武器 / 护盾 / 手雷 / 职业模组 / 神器的配件与通用词条，并提供依赖 / 互斥检查。</li>
+              </ul>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>数据来源</h2></div>
+            <div class="card-body">
+              <p>存档与序列号格式参考 apocalyptech/bl3-cli-saveedit、gibbed/Borderlands3Protos、FromDarkHell/BL3SaveEditor 与 BLCM/BLCMods 社区资料。数据库由 <code>tools/build_data.py</code> 生成，可离线重建。</p>
+              <p>本工具是独立的开源实现，不修改游戏安装目录，也不连接任何服务器。</p>
+            </div>
+          </div>
+          <div class="warn-box">请仅在你自己的离线 / 单机存档上使用。对线上账号、他人存档或受限环境使用修改器可能违反服务条款。</div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <span>BL3 FORGE</span><span class="sep">|</span>
+        <span>存档与序列号格式参考 BLCM 社区资料</span><span class="sep">|</span>
+        <span>所有修改均在本机完成</span><span class="sep">|</span>
+        <span id="footerStats">—</span>
+      </div>
+    </footer>
+
+  <div class="toast-stack" id="toastStack"></div>
+
+  <div class="modal" id="modal" hidden>
+    <div class="modal-box">
+      <div class="modal-head"><h2 id="modalTitle">选择配件</h2><button class="modal-close" id="modalClose">×</button></div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-foot" id="modalFoot"></div>
+    </div>
+  </div>
+
+  <script src="js/data.js?v=1.0.1"></script>
+  <script src="js/zh.js?v=1.0.1"></script>
+  <script src="js/bl3.js?v=1.0.1"></script>
+  <script src="js/gunpreview.js?v=1.0.1"></script>
+  <script src="js/app.js?v=1.0.1"></script>
+</body>
+</html>

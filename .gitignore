@@ -1,0 +1,14 @@
+# 浏览器测试缓存
+.edge-smoke/
+
+# 测试产物（合成存档/截图结果，仅本地开发用）
+tests/fixture.sav
+tests/fixture_edited.sav
+tests/smoke_result.json
+tests/ui-preview.png
+
+# 系统文件
+Thumbs.db
+.DS_Store
+*.pyc
+__pycache__/
