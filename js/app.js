@@ -600,6 +600,7 @@
 
     $('itemDetail').innerHTML = `
       ${window.GunPreview ? GunPreview.svg(item, entry) : ''}
+      ${window.ItemStats ? ItemStats.panel(item, entry) : ''}
       <div class="detail-hero">
         <div class="big-icon" style="border-color:${rarity.color};color:${rarity.color}">${iconFor(entry.type)}</div>
         <div>
@@ -1198,5 +1199,6 @@
     createRandomItem,
     balanceType,
     balanceRarity,
+    ItemStats: window.ItemStats,
   };
 })();

@@ -44,6 +44,10 @@ INJECT = """
     // 校验译名映射
     const mfrTediore = window.ZH.manufacturerName('/Game/Gear/Weapons/Pistols/Tediore/x');
     const rareUncommon = window.ZH.RARITY.uncommon.label;
+    // 校验装备属性面板
+    const statPanel = document.querySelector('.stat-panel');
+    const statCells = document.querySelectorAll('.stat-cell').length;
+    const statOk = !!statPanel && statCells >= 8 && /伤害、射速/.test(statPanel.textContent);
     // 校验 favicon 与品牌图标已更换（不再是参考站的曲线 logo）
     const hasFavicon = !!document.querySelector('link[rel=icon]');
     const brandSvg = document.querySelector('.brand-mark svg path')?.getAttribute('d') || '';
@@ -58,6 +62,7 @@ INJECT = """
       '|TYPE:' + typeOk.length + '/' + types.length +
       '|RAR:' + rarOk.length + '/' + rarities.length +
       '|MFR:' + mfrTediore + '|UC:' + rareUncommon +
+      '|STAT:' + (statOk ? 'OK' : 'NO') +
       '|ICON:' + (hasFavicon && newBrand ? 'NEW' : 'OLD') +
       (typeFail.length ? '|TF:' + typeFail.join(',') : '') +
       (rarFail.length ? '|RF:' + rarFail.join(',') : '');
@@ -97,6 +102,7 @@ def main():
           and "|SVG|light|TYPE:10/10|" in dom
           and "|RAR:5/5|" in dom
           and "|MFR:泰迪尔|UC:罕见|" in dom
+          and "|STAT:OK|" in dom
           and "|ICON:NEW" in dom)
     print("界面冒烟检查:", "通过" if ok else "失败")
     check.unlink(missing_ok=True)

@@ -246,6 +246,32 @@ html[data-theme="dark"] .btn-primary { background: #2f5fd0; border-color: #2f5fd
 .picker-row b { font-size: 12px; }
 .picker-row span { display: block; color: var(--muted); font-size: 10px; font-family: var(--mono); max-width: 460px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
+/* 装备属性面板 */
+.stat-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 14px; margin: 12px 0; }
+.stat-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.stat-panel-head h4 { margin: 0; font-size: 14px; }
+.stat-note { color: var(--muted); font-size: 11px; }
+.stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.stat-cell { background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 8px 10px; display: flex; flex-direction: column; gap: 3px; }
+.stat-cell span { color: var(--muted); font-size: 11px; }
+.stat-cell b { font-size: 15px; font-family: var(--mono); }
+.stat-block { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.stat-block-title { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+.stat-elements { display: flex; flex-wrap: wrap; gap: 6px; }
+.stat-element { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--el); color: var(--el); font-size: 12px; font-weight: 600; }
+.stat-element::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--el); }
+.stat-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 12px; }
+.stat-slot { display: flex; align-items: baseline; gap: 8px; font-size: 12px; }
+.stat-slot b { color: var(--muted); font-weight: 500; min-width: 48px; }
+.stat-slot span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stat-anoints { font-size: 12px; line-height: 1.7; }
+.stat-anoint { color: var(--text-2); }
+.stat-muted { color: var(--muted); font-size: 12px; }
+.stat-trait { margin-top: 10px; padding: 8px 10px; border-left: 3px solid var(--blue); background: var(--blue-weak); font-size: 12px; line-height: 1.6; }
+.stat-trait b { margin-right: 6px; }
+.stat-disclaimer { margin-top: 12px; padding: 9px 10px; border: 1px dashed var(--line-2); border-radius: 4px; color: var(--muted); font-size: 11px; line-height: 1.7; }
+.stat-disclaimer b { color: var(--red); }
+
 @media (max-width: 1100px) {
   .topbar-inner { gap: 12px; }
   .nav-item { padding: 0 7px; font-size: 12.5px; }

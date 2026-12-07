@@ -105,7 +105,12 @@
     const m = text.match(/Manufacturers\/([^/.]+)/i);
     if (m) {
       const key = m[1].toUpperCase();
-      return MANUFACTURERS[key] ? key : (MFR_ALIASES[key] || m[1]);
+      // Manufacturers/_Design/Dahl.Dahl 这类路径，目录名是 _Design，
+      // 真正厂商名在文件名，先尝试文件名，再回退目录名
+      if (MFR_ALIASES[key] && MANUFACTURERS[MFR_ALIASES[key]]) return MFR_ALIASES[key];
+      const file = text.split('/').pop().split('.')[0].toUpperCase();
+      if (MFR_ALIASES[file] && MANUFACTURERS[MFR_ALIASES[file]]) return MFR_ALIASES[file];
+      return MFR_DIRS[file] || '';
     }
     // 2) 文件名中的厂商全名（护盾/手雷路径无厂商目录，如 InvBalD_Shield_Anshin）
     const file = text.split('/').pop();
