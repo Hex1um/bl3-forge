@@ -22,13 +22,45 @@ INJECT = """
     await new Promise(r => setTimeout(r, 300));
     const s = window.BL3_FORGE_TEST.state;
     const first = s.entries[0];
+    // 逐个类型生成，检查每个类型都能产出有效物品
+    const T = window.BL3_FORGE_TEST;
+    const types = ['AR','SR','SG','SM','PS','HW','GRENADE','SHIELD','COM','ARTIFACT'];
+    const rarities = ['legendary','epic','rare','uncommon','common'];
+    const typeOk = [], typeFail = [];
+    for (const t of types) {
+      try {
+        const info = T.createRandomItem(t, 'auto');
+        if (info && info.parts > 0) typeOk.push(t); else typeFail.push(t);
+      } catch (e) { typeFail.push(t + ':' + e.message.slice(0,30)); }
+    }
+    // 逐个稀有度生成（用全类型），检查稀有度筛选不报错
+    const rarOk = [], rarFail = [];
+    for (const r of rarities) {
+      try {
+        const info = T.createRandomItem('auto', r);
+        if (info && info.parts > 0) rarOk.push(r); else rarFail.push(r);
+      } catch (e) { rarFail.push(r + ':' + e.message.slice(0,30)); }
+    }
+    // 校验译名映射
+    const mfrTediore = window.ZH.manufacturerName('/Game/Gear/Weapons/Pistols/Tediore/x');
+    const rareUncommon = window.ZH.RARITY.uncommon.label;
+    // 校验 favicon 与品牌图标已更换（不再是参考站的曲线 logo）
+    const hasFavicon = !!document.querySelector('link[rel=icon]');
+    const brandSvg = document.querySelector('.brand-mark svg path')?.getAttribute('d') || '';
+    const newBrand = brandSvg.includes('16 3') && brandSvg.includes('22.5');
     document.title = 'RESULT|' + s.kind + '|' +
       document.getElementById('fName').value + '|' +
       document.getElementById('fLevel').value + '|' +
       s.entries.length + '|' +
       (first && first.parsed ? first.parsed.parts.length : 'NO_PARTS') + '|' +
       (document.querySelector('.gun-preview') ? 'SVG' : 'NOSVG') + '|' +
-      document.documentElement.dataset.theme;
+      document.documentElement.dataset.theme +
+      '|TYPE:' + typeOk.length + '/' + types.length +
+      '|RAR:' + rarOk.length + '/' + rarities.length +
+      '|MFR:' + mfrTediore + '|UC:' + rareUncommon +
+      '|ICON:' + (hasFavicon && newBrand ? 'NEW' : 'OLD') +
+      (typeFail.length ? '|TF:' + typeFail.join(',') : '') +
+      (rarFail.length ? '|RF:' + rarFail.join(',') : '');
   } catch (e) {
     document.title = 'ERR|' + e.message;
   }
@@ -61,7 +93,11 @@ def main():
             title = line.strip()
             break
     print("页面标题:", title)
-    ok = "RESULT|character|测试角色|30|2|6|SVG|light" in dom
+    ok = ("RESULT|character|测试角色|30|" in dom
+          and "|SVG|light|TYPE:10/10|" in dom
+          and "|RAR:5/5|" in dom
+          and "|MFR:泰迪尔|UC:罕见|" in dom
+          and "|ICON:NEW" in dom)
     print("界面冒烟检查:", "通过" if ok else "失败")
     check.unlink(missing_ok=True)
     if not ok:

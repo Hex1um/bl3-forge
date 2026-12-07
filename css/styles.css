@@ -232,6 +232,7 @@ html[data-theme="dark"] .btn-primary { background: #2f5fd0; border-color: #2f5fd
 .toast { min-width: 220px; max-width: 360px; padding: 9px 12px; border-radius: 4px; background: var(--surface); border: 1px solid var(--line-2); box-shadow: 0 6px 20px rgba(0,0,0,.12); font-size: 12.5px; color: var(--text-2); }
 .toast.ok { border-color: #b7e2c2; color: var(--green); }
 .toast.err { border-color: #f0c4c4; color: var(--red); }
+.toast.warn { border-color: #f0dcae; color: #a9761b; }
 .modal { position: fixed; inset: 0; background: rgba(15, 20, 28, .55); display: grid; place-items: center; z-index: 80; padding: 20px; }
 .modal[hidden] { display: none; }
 .modal-box { width: min(720px, 100%); max-height: 82vh; display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line-2); border-radius: var(--radius); overflow: hidden; }

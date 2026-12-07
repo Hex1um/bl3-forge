@@ -471,17 +471,61 @@
     toast('已生成：' + S.entries[S.selected].name, 'ok');
   }
 
-  function createRandomLegendary(weaponOnly) {
+  // 根据平衡项路径判定装备大类（与 ZH.typeCode 对应，供随机生成筛选）
+  function balanceType(path) {
+    const t = String(path || '');
+    const code = ZH.typeCode(t);
+    if (code) return code;
+    if (/\/GrenadeMods\//i.test(t)) return 'GRENADE';
+    if (/\/Shields\//i.test(t)) return 'SHIELD';
+    if (/\/ClassMods\//i.test(t)) return 'COM';
+    if (/\/Artifacts\//i.test(t)) return 'ARTIFACT';
+    return '';
+  }
+
+  // 根据平衡项路径与友好名判定稀有度（简中标准：传奇/史诗/稀有/罕见/普通）
+  function balanceRarity(path, name) {
+    const t = (String(path || '') + ' ' + String(name || '')).toLowerCase();
+    if (/_05_legendary|_lgd_|legendary|_unique|传奇|专属/.test(t)) return 'legendary';
+    if (/_04_epic|epic|史诗/.test(t)) return 'epic';
+    if (/_03_rare|rare|稀有/.test(t)) return 'rare';
+    if (/_02_uncommon|uncommon|罕见/.test(t)) return 'uncommon';
+    if (/_01_common|common|普通/.test(t)) return 'common';
+    return '';
+  }
+
+  // 通用随机生成：type 传 'auto' | 'weapon' | AR/SR/SG/SM/PS/HW/GRENADE/SHIELD/COM/ARTIFACT
+  // rarity 传 'auto' | legendary/epic/rare/uncommon/common
+  function createRandomItem(type, rarity) {
     const save = requireCharacter();
-    const pattern = weaponOnly ? /\/Weapons\//i : /\/(Weapons|Shields|GrenadeMods|ClassMods|Artifacts)\//i;
-    const candidates = D.serialDb.InventoryBalanceData.assets.filter(p => {
-      if (!p || !pattern.test(p)) return false;
-      if (!D.balanceInvKey[p.toLowerCase()] && !D.balanceInvKey[B.normBalance(p)]) return false;
-      const raw = D.balanceName[B.normBalance(p)] || '';
-      return /legendary|_lgd_|_unique|传奇|专属/i.test(p + ' ' + raw);
+    type = type || 'auto';
+    rarity = rarity || 'auto';
+
+    const pool = D.serialDb.InventoryBalanceData.assets.filter(p => {
+      if (!p) return false;
+      return !!(D.balanceInvKey[p.toLowerCase()] || D.balanceInvKey[B.normBalance(p)]);
     });
-    if (!candidates.length) throw new Error('数据库里没有可用的传奇物品平衡项');
+
+    const typeMatches = pool.filter(p => {
+      if (type === 'auto') return true;
+      const code = balanceType(p);
+      if (type === 'weapon') return ['AR', 'SR', 'SG', 'SM', 'PS', 'HW'].includes(code);
+      return code === type;
+    });
+
+    let candidates = typeMatches.filter(p => {
+      if (rarity === 'auto') return true;
+      return balanceRarity(p, D.balanceName[B.normBalance(p)] || '') === rarity;
+    });
+
+    // 稀有度无精确候选时，回退到该类型全部候选，避免点按钮生成失败
+    let fallback = false;
+    if (!candidates.length) { candidates = typeMatches; fallback = true; }
+    if (!candidates.length) throw new Error('当前条件下没有可用的装备平衡项，请换一个类型或稀有度');
+
     const balance = randomChoice(candidates);
+    const typeLabel = ZH.TYPES[balanceType(balance)] || '装备';
+    const rarityLabel = ZH.RARITY[rarity === 'auto' ? (balanceRarity(balance, D.balanceName[B.normBalance(balance)] || '') || 'common') : rarity].label;
     const invkey = D.balanceInvKey[balance.toLowerCase()] || D.balanceInvKey[B.normBalance(balance)];
     const level = B.levelFromXp(B.getInt(save.msg, 7));
     const version = B.maxSerialVersion();
@@ -493,7 +537,7 @@
       const anointIdx = B.indexOfAsset('InventoryGenericPartData', anointPath);
       if (anointIdx) generics.push({ idx: anointIdx, path: anointPath, name: B.partLabel(anointPath) });
     }
-    if (weaponOnly || /\/Weapons\//i.test(balance)) {
+    if (/\/Weapons\//i.test(balance)) {
       const mayhemIdx = mayhemPartIndex(10);
       if (mayhemIdx) {
         const path = B.assetAt('InventoryGenericPartData', mayhemIdx);
@@ -525,6 +569,13 @@
     const newItem = B.rebuildSerial(item, true);
     const rawName = D.balanceName[B.normBalance(balance)] || balance.split('/').pop().split('.')[0];
     appendNewItem(newItem.serial, rawName, B.classify(balance, invkey));
+    if (fallback) toast('没有该稀有度的候选，已随机生成同类装备', 'warn');
+    return { type: typeLabel, rarity: rarityLabel, balance, parts: parts.length };
+  }
+
+  // 兼容旧入口与自动化测试：weaponOnly=true 仅枪械，false 全部类型
+  function createRandomLegendary(weaponOnly) {
+    return createRandomItem(weaponOnly ? 'weapon' : 'auto', 'legendary');
   }
 
   function renderDetail() {
@@ -1021,8 +1072,10 @@
     $('invSearch').addEventListener('input', guard(renderItemList));
     $('invFilter').addEventListener('change', guard(renderItemList));
     $('btnRefreshInv').addEventListener('click', guard(refreshInventory));
-    $('btnRandomLegendary').addEventListener('click', guard(() => createRandomLegendary(true)));
-    $('btnRandomGear').addEventListener('click', guard(() => createRandomLegendary(false)));
+    $('btnRandomItem').addEventListener('click', guard(() => {
+      const info = createRandomItem($('randType').value, $('randRarity').value);
+      toast('已生成 ' + info.rarity + ' · ' + info.type + '（' + info.parts + ' 个配件）', 'ok');
+    }));
 
     $('btnImportItem').addEventListener('click', guard(async () => {
       requireCharacter();
@@ -1142,5 +1195,8 @@
     refreshInventory,
     saveCurrent,
     createRandomLegendary,
+    createRandomItem,
+    balanceType,
+    balanceRarity,
   };
 })();

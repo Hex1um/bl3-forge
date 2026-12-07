@@ -7,7 +7,8 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>BL3 FORGE · 无主之地3 存档与配件编辑器</title>
-  <link rel="stylesheet" href="css/styles.css?v=1.0.1">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111720'/%3E%3Cpath d='M16 3l10 6.5v13L16 29 6 22.5v-13z' fill='none' stroke='%23ff9d2e' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 9l5 4-5 10-5-10z' fill='%23ffb43a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css?v=1.1.0">
 </head>
 <body>
   <header class="topbar">
@@ -15,8 +16,9 @@
         <a class="brand" href="#/general" data-tab="general">
           <span class="brand-mark">
             <svg viewBox="0 0 32 32" width="18" height="18" aria-hidden="true">
-              <path d="M6 22c4 0 6-14 10-14s5 10 10 10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
-              <circle cx="26" cy="18" r="2.2" fill="currentColor"/>
+              <path d="M16 3l10 6.5v13L16 29 6 22.5v-13z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M16 9l5 4-5 10-5-10z" fill="currentColor"/>
+              <path d="M16 9v14" stroke="#fff" stroke-width="1" opacity=".55"/>
             </svg>
           </span>
           <span class="brand-text"><b>BL3 FORGE</b><i>存档与配件工坊</i></span>
@@ -117,8 +119,29 @@
               <input type="search" id="invSearch" placeholder="搜索名称 / 配件 / 类型…">
               <select id="invFilter"><option value="all">全部类型</option></select>
               <button class="btn btn-small" id="btnRefreshInv">刷新列表</button>
-              <button class="btn btn-small btn-primary" id="btnRandomLegendary">随机传奇枪</button>
-              <button class="btn btn-small" id="btnRandomGear">随机传奇装备</button>
+              <select id="randType" title="随机装备类型">
+                <option value="auto">随机类型</option>
+                <option value="weapon">全部枪械</option>
+                <option value="AR">突击步枪</option>
+                <option value="SR">狙击步枪</option>
+                <option value="SG">霰弹枪</option>
+                <option value="SM">冲锋枪</option>
+                <option value="PS">手枪</option>
+                <option value="HW">重武器</option>
+                <option value="GRENADE">手雷</option>
+                <option value="SHIELD">护盾</option>
+                <option value="COM">职业模组</option>
+                <option value="ARTIFACT">神器</option>
+              </select>
+              <select id="randRarity" title="随机装备稀有度">
+                <option value="auto">随机稀有度</option>
+                <option value="legendary">传奇</option>
+                <option value="epic">史诗</option>
+                <option value="rare">稀有</option>
+                <option value="uncommon">罕见</option>
+                <option value="common">普通</option>
+              </select>
+              <button class="btn btn-small btn-primary" id="btnRandomItem">随机生成</button>
               <button class="btn btn-small" id="btnImportItem">导入物品码</button>
               <button class="btn btn-small" id="btnExportItems">导出物品码</button>
             </div>
@@ -266,10 +289,10 @@
     </div>
   </div>
 
-  <script src="js/data.js?v=1.0.1"></script>
-  <script src="js/zh.js?v=1.0.1"></script>
-  <script src="js/bl3.js?v=1.0.1"></script>
-  <script src="js/gunpreview.js?v=1.0.1"></script>
-  <script src="js/app.js?v=1.0.1"></script>
+  <script src="js/data.js?v=1.1.0"></script>
+  <script src="js/zh.js?v=1.1.0"></script>
+  <script src="js/bl3.js?v=1.1.0"></script>
+  <script src="js/gunpreview.js?v=1.1.0"></script>
+  <script src="js/app.js?v=1.1.0"></script>
 </body>
 </html>

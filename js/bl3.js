@@ -456,7 +456,7 @@
 
   const MANUFACTURERS = {
     ATL: '阿特拉斯', JAK: '雅各布斯', TOR: '托格', DAL: '达尔', MAL: '马里旺',
-    COV: 'COV', TED: '泰迪奥', VLA: '弗拉多夫', HW: '亥伯龙', PS: '潘戈林',
+    COV: 'COV', TED: '泰迪尔', VLA: '弗拉多夫', HW: '亥伯龙', PS: '潘戈林',
     AN: '安申', CVS: 'COV', ERI: '伊瑞德'
   };
 

@@ -2,9 +2,13 @@
 (function (global) {
   'use strict';
 
+  // 译名依据：无主之地3 简中官方/社区通用译名（B站 BWIKI、游侠、17173 一致）
+  // Atlas=阿特拉斯  Jakobs=雅各布斯  Torgue=托格  Dahl=达尔  Maliwan=马里旺
+  // COV=秘藏之子  Tediore=泰迪尔  Vladof=弗拉多夫  Hyperion=亥伯龙
+  // Pangolin=潘戈林  Anshin=安申  Eridian=伊瑞德
   const MANUFACTURERS = {
     ATL: '阿特拉斯', JAK: '雅各布斯', TOR: '托格', DAL: '达尔', MAL: '马里旺',
-    COV: '秘藏之子', TED: '泰迪奥', VLA: '弗拉多夫', HW: '亥伯龙', HYP: '亥伯龙',
+    COV: '秘藏之子', TED: '泰迪尔', VLA: '弗拉多夫', HW: '亥伯龙', HYP: '亥伯龙',
     PS: '潘戈林', AN: '安申', ERI: '伊瑞德', CVS: '秘藏之子',
   };
 
@@ -21,11 +25,12 @@
     Skin: '外观', 混乱等级: '混乱等级', 通用: '通用', 未知: '未知', 特殊: '特殊',
   };
 
+  // 稀有度简中标准：传奇 / 史诗 / 稀有 / 罕见 / 普通
   const RARITY = {
     legendary: { label: '传奇', color: '#ff9d2e', glow: '#ffb43a' },
     epic: { label: '史诗', color: '#b06bff', glow: '#b06bff' },
     rare: { label: '稀有', color: '#4f8cff', glow: '#4f8cff' },
-    uncommon: { label: '精良', color: '#6ee7a8', glow: '#6ee7a8' },
+    uncommon: { label: '罕见', color: '#6ee7a8', glow: '#6ee7a8' },
     common: { label: '普通', color: '#8b9bb0', glow: '#8b9bb0' },
   };
 
@@ -70,28 +75,47 @@
     [/Blue/gi, '蓝色'], [/Purple/gi, '紫色'], [/Red/gi, '红色'], [/Green/gi, '绿色'],
     [/White/gi, '白色'], [/Yellow/gi, '黄色'], [/Orange/gi, '橙色'], [/Black/gi, '黑色'],
     [/Legendary/gi, '传奇'], [/Unique/gi, '专属'], [/Epic/gi, '史诗'], [/Rare/gi, '稀有'],
-    [/Uncommon/gi, '精良'], [/Common/gi, '普通'], [/Badass/gi, '恶棍'],
+    [/Uncommon/gi, '罕见'], [/Common/gi, '普通'], [/Badass/gi, '恶棍'],
     [/Assault Rifle/gi, '突击步枪'], [/Sniper Rifle/gi, '狙击步枪'],
     [/Shotgun/gi, '霰弹枪'], [/Pistol/gi, '手枪'], [/Grenade Mod/gi, '手雷模组'],
     [/Grenade/gi, '手雷'], [/Class Mod/gi, '职业模组'], [/Shield/gi, '护盾'],
     [/Artifact/gi, '神器'], [/SMG/gi, '冲锋枪'], [/Heavy/gi, '重武器'],
     [/Atlas/gi, '阿特拉斯'], [/Jakobs/gi, '雅各布斯'], [/Torgue/gi, '托格'],
-    [/Dahl/gi, '达尔'], [/Maliwan/gi, '马里旺'], [/Tediore/gi, '泰迪奥'],
+    [/Dahl/gi, '达尔'], [/Maliwan/gi, '马里旺'], [/Tediore/gi, '泰迪尔'],
     [/Vladof/gi, '弗拉多夫'], [/Hyperion/gi, '亥伯龙'], [/Pangolin/gi, '潘戈林'],
     [/Anshin/gi, '安申'], [/Eridian/gi, '伊瑞德'], [/Children Of The Vault/gi, '秘藏之子'],
   ];
 
   const MFR_ALIASES = { DAHL: 'DAL', HYP: 'HW', HYPERION: 'HW', COV: 'CVS', CHILDRENOFTHEVAULT: 'CVS', ATLAS: 'ATL', JAKOBS: 'JAK', TORGUE: 'TOR', MALIWAN: 'MAL', TEDIORE: 'TED', VLADOF: 'VLA', PANGOLIN: 'PS', ANSHIN: 'AN', ERIDIAN: 'ERI' };
+  const MFR_DIRS = { ATLAS: 'ATL', JAKOBS: 'JAK', TORGUE: 'TOR', DAHL: 'DAL', MALIWAN: 'MAL', COV: 'CVS', TEDIORE: 'TED', VLADOF: 'VLA', HYPERION: 'HW', PANGOLIN: 'PS', ANSHIN: 'AN', ERIDIAN: 'ERI' };
 
   function manufacturerCode(path) {
-    let code = (String(path || '').match(/_([A-Z]{2,4})_/) || [])[1];
-    if (code && MANUFACTURERS[code]) return code;
-    if (code && MFR_ALIASES[code] && MANUFACTURERS[MFR_ALIASES[code]]) return MFR_ALIASES[code];
-    const m = String(path || '').match(/Manufacturers\/([^/.]+)/i);
+    const text = String(path || '');
+    // 1) 优先从路径中的厂商目录名判定，避免把槽位码 PS/DAL 误当厂商
+    //    （如 /Weapons/Pistols/Tediore/ 中的 PS 是手枪槽位，Tediore 才是厂商）
+    const dirs = text.match(/(?:Weapons|Shields|GrenadeMods|ClassMods|Artifacts|Manufacturers)\/[A-Za-z]+\/([A-Za-z]+)/i);
+    if (dirs) {
+      // 逐级目录检查厂商名
+      const segments = text.split('/');
+      for (let i = segments.length - 1; i >= 0; i--) {
+        const key = segments[i].toUpperCase();
+        if (MFR_DIRS[key]) return MFR_DIRS[key];
+      }
+    }
+    const m = text.match(/Manufacturers\/([^/.]+)/i);
     if (m) {
       const key = m[1].toUpperCase();
       return MANUFACTURERS[key] ? key : (MFR_ALIASES[key] || m[1]);
     }
+    // 2) 文件名中的厂商全名（护盾/手雷路径无厂商目录，如 InvBalD_Shield_Anshin）
+    const file = text.split('/').pop();
+    for (const [name, code] of Object.entries(MFR_DIRS)) {
+      if (new RegExp(name, 'i').test(file)) return code;
+    }
+    // 3) 回退到 _XX_ 短码，但排除已知槽位码冲突（PS 单独出现时不可靠）
+    let code = (text.match(/_([A-Z]{2,4})_/) || [])[1];
+    if (code && MANUFACTURERS[code]) return code;
+    if (code && MFR_ALIASES[code] && MANUFACTURERS[MFR_ALIASES[code]]) return MFR_ALIASES[code];
     return '';
   }
 
@@ -163,7 +187,7 @@
     if (/legendary|_lgd_|传奇/.test(text)) return 'legendary';
     if (/epic|史诗/.test(text)) return 'epic';
     if (/rare|稀有/.test(text)) return 'rare';
-    if (/uncommon|精良/.test(text)) return 'uncommon';
+    if (/uncommon|罕见/.test(text)) return 'uncommon';
     if (/_unique\/|unique|专属/.test(text)) return 'legendary';
     return 'common';
   }
