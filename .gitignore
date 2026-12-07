@@ -1,5 +1,6 @@
 # 浏览器测试缓存
 .edge-smoke/
+.edge-shot/
 
 # 测试产物（合成存档/截图结果，仅本地开发用）
 tests/fixture.sav
