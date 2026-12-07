@@ -84,9 +84,14 @@
     return m ? Number(m[1]) : 0;
   }
 
+  // 制造商识别：优先 balance 路径（item.manufacturer 可能是默认占位值），
+  // 仅当 balance 无法识别时才回退到 manufacturer 路径
+  function mfrCode(item) {
+    return ZH.manufacturerCode(item.balance) || ZH.manufacturerCode(item.manufacturer);
+  }
+
   function mfrTrait(item) {
-    const code = ZH.manufacturerCode(item.manufacturer || item.balance || '');
-    return MFR_TRAITS[code] || '';
+    return MFR_TRAITS[mfrCode(item)] || '';
   }
 
   // 生成属性面板 HTML
@@ -94,7 +99,7 @@
     if (!item) return '';
     const type = (entry && entry.type) || '装备';
     const rarity = ZH.rarityInfo(item.balance, entry && entry.name);
-    const mfr = ZH.manufacturerName(item.manufacturer || item.balance);
+    const mfr = ZH.manufacturerName(mfrCode(item) ? (item.balance || item.manufacturer) : (item.manufacturer || item.balance));
     const els = elements(item);
     const slots = slotSummary(item);
     const anoints = anointments(item);

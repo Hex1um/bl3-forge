@@ -609,7 +609,7 @@
           <div class="pill-row">
             <span class="pill hot" style="color:${rarity.color}">${rarity.label}</span>
             <span class="pill">${entry.type}</span>
-            <span class="pill">${B.manufacturerFromPath(item.manufacturer)}</span>
+            <span class="pill">${B.manufacturerFromPath(ZH.manufacturerCode(item.balance) ? item.balance : item.manufacturer)}</span>
             <span class="pill">序列号 v${item.version}</span>
             <span class="pill">混乱 ${B.itemMayhem(item)}</span>
           </div>

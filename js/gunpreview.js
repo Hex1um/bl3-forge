@@ -52,8 +52,14 @@
     </defs>`;
   }
 
+  function mfrLabel(item) {
+    // 优先用 balance 路径：item.manufacturer 可能是默认占位值（如 Currency）
+    const code = ZH.manufacturerCode(item.balance) || ZH.manufacturerCode(item.manufacturer);
+    return ZH.manufacturerName(code ? (item.balance || item.manufacturer) : (item.manufacturer || item.balance));
+  }
+
   function gunSvg(item, entry, id) {
-    const mfr = ZH.manufacturerName(item.manufacturer);
+    const mfr = mfrLabel(item);
     const [dark, light] = MFR_COLORS[mfr] || ['#334155', '#94a3b8'];
     const rarity = ZH.rarityInfo(item.balance, entry.name);
     const type = entry.type || '枪械';
@@ -77,7 +83,7 @@
         <rect x="136" y="86" width="204" height="64" rx="10" fill="url(#gp-metal-${id})" stroke="${light}" stroke-width="2"/>
         <rect x="154" y="96" width="92" height="16" rx="4" fill="#0b1017" opacity=".65"/>
         <circle cx="315" cy="118" r="13" fill="#0b1017" stroke="${rarity.color}" stroke-width="3"/>
-        <text x="315" y="123" text-anchor="middle" fill="${rarity.color}" font-size="11" font-weight="700">${esc((ZH.MANUFACTURERS[ZH.manufacturerCode(item.manufacturer)] || 'B3').slice(0, 1))}</text>
+        <text x="315" y="123" text-anchor="middle" fill="${rarity.color}" font-size="11" font-weight="700">${esc(mfr.slice(0, 1))}</text>
 
         <!-- 握把 -->
         <path d="M186 150 L228 150 L244 205 L204 205 Z" fill="url(#gp-metal-${id})" stroke="${light}" stroke-width="2"/>
@@ -112,7 +118,7 @@
 
   function gearSvg(item, entry, id) {
     const rarity = ZH.rarityInfo(item.balance, entry.name);
-    const mfr = ZH.manufacturerName(item.manufacturer);
+    const mfr = mfrLabel(item);
     const type = entry.type || '装备';
     const shape = /护盾/.test(type)
       ? `<path d="M340 40 L470 82 L452 160 L340 208 L228 160 L210 82 Z" fill="url(#gp-metal-${id})" stroke="${rarity.color}" stroke-width="4" filter="url(#gp-glow-${id})"/><path d="M340 70 L420 98 L408 150 L340 180 L272 150 L260 98 Z" fill="#0b1017" opacity=".55"/>`
